@@ -3,7 +3,68 @@
 
 ## Частина 1 — Завантаження даних та проєктування схеми
 
-#### Answers for the questions:
+### 1. Встановлення та запуск
+
+1. Встановіть залежності Python:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. Створіть файл `.env` у кореневій директорії проєкту з такими змінними:
+   ```env
+   MONGO_URI=<your_mongodb_connection_string>
+   KAGGLE_USERNAME=<your_kaggle_username>
+   KAGGLE_API_TOKEN=<your_kaggle_api_token>
+   ```
+
+3. Завантажте вихідний набір даних у MongoDB:
+   ```bash
+   python scripts/01_load_data.py
+   ```
+
+4. Трансформуйте дані у фінальну колекцію `tracks`:
+   ```bash
+   mongosh mongodb+srv://<user>:<password>@metubemusic.9qqoqtb.mongodb.net --file scripts/02_transform.js
+   ```
+
+5. Запустіть скрипти із запитами:
+   ```bash
+   mongosh mongodb+srv://<user>:<password>@metubemusic.9qqoqtb.mongodb.net --file queries/part2_queries.js
+   mongosh mongodb+srv://<user>:<password>@metubemusic.9qqoqtb.mongodb.net --file queries/part3_indexes.js
+   ```
+
+### 2. Схема колекції `tracks`
+
+| Поле | Тип | Опис |
+|-------|------|-------------|
+| `_id` | ObjectId | Автоматично згенерований ідентифікатор документа |
+| `track_id` | String | Унікальний ідентифікатор треку |
+| `track_name` | String | Назва треку|
+| `album_name` | String | Назва альбому |
+| `explicit` | Boolean | Позначка про наявність ненормативної лексики / контенту 18+ |
+| `popularity` | Integer | Оцінка популярності (0–100) |
+| `duration_ms` | Integer | Тривалість у мілісекундах |
+| `duration_sec` | Double | Тривалість у секундах |
+| `track_genre` | String | Музичний жанр |
+| `popularity_tier` | String | Категорія популярності: `high` (висока), `medium` (середня), `low` (низька) |
+| `artists` | Array\<String\> | Список імен виконавців |
+| `audio_features` | Object | Вкладені аудіохарактеристики |
+| &nbsp;&nbsp;&nbsp;&nbsp;`danceability` | Double | Танцювальність|
+| &nbsp;&nbsp;&nbsp;&nbsp;`energy` | Double | Енергійність|
+| &nbsp;&nbsp;&nbsp;&nbsp;`loudness` | Double | Гучність|
+| &nbsp;&nbsp;&nbsp;&nbsp;`speechiness` | Double | Наявність мовлення / речитативу|
+| &nbsp;&nbsp;&nbsp;&nbsp;`acousticness` | Double | Акустичність|
+| &nbsp;&nbsp;&nbsp;&nbsp;`instrumentalness` | Double | Інструментальність|
+| &nbsp;&nbsp;&nbsp;&nbsp;`liveness` | Double | Наявність живої аудиторії (концертність)|
+| &nbsp;&nbsp;&nbsp;&nbsp;`valence` | Double | Музична позитивність / настрій|
+| &nbsp;&nbsp;&nbsp;&nbsp;`tempo` | Double | Темп (ударів на хвилину, BPM) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`key` | Integer | Тональність |
+| &nbsp;&nbsp;&nbsp;&nbsp;`mode` | Integer | Лад (мажор / мінор) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`time_signature` | Integer | Музичний розмір (кількість долей у такті)|
+
+---
+
+#### Відповіді на питання:
 1. Чому аудіо-характеристики винесені в окремий об’єкт audio_features, а не зберігаються плоско? Коли таке вкладення вигідне, а коли створює проблеми?
  ```
 Групування метрик в об'єкт audio_features спрощує структуру документа та дозволяє працювати з усіма аудіо-параметрами як з єдиним блоком. Мінуси проявляються при оновленні та фільтрації: для звернення до конкретного параметра доводиться використовувати dot-notation (audio_features.tempo), а при необережному перезаписі об'єкта без оновлення окремого поля можна випадково затерти інші характеристики. Також зберігання імені вкладеного об'єкта в кожному документі трохи збільшує обсяг пам'яті. 
@@ -18,7 +79,7 @@
 
 ## Частина 3 — Індекси та оптимізація
 
-#### Answers for the questions:
+#### Відповіді на питання:
 
 1. Що змінилося в плані виконання?
  ```
@@ -32,7 +93,7 @@
 
 ### Завдання 3. Покривний запит (факультативне — не оцінюється)
 
-#### Answers for the questions:
+#### Відповіді на питання:
 
 Дано запит:
 ```
